@@ -20,10 +20,17 @@ ones, with few trades.
 
 ## The rule (per asset, independent)
 
-- **Buy** 50% of total holdings when the close falls at least 2% below the
-  highest close of the previous 24 candles. A dip inside an otherwise
-  range-bound or rising tape; buying the dip rather than chasing the high
-  avoids paying the top of a 15-minute spike.
+- **Buy** when the close falls at least 2% below the highest close of the
+  previous 24 candles. A dip inside an otherwise range-bound or rising tape;
+  buying the dip rather than chasing the high avoids paying the top of a
+  15-minute spike. Size is 50% of total holdings, but never more than the BTC
+  the bot actually holds: the bot keeps a shadow ledger of its own BTC
+  balance and positions (modelled from its own decisions and the opens and
+  closes it has seen, fills applied exactly as the replay does), and sizes
+  each buy to fit the modelled balance with a 5% margin. If the affordable
+  size falls below the 20% minimum, it holds instead of sending an order the
+  replay would reject. On the practice window this turns a rejected second
+  buy into a filled one.
 - **Sell** 100% when the close falls 5% below the highest close since entry
   (trailing stop). This caps the drawdown the score multiplies by, and it is
   the only exit: small reversals are not traded, so the bot does not churn.
@@ -37,13 +44,15 @@ ones, with few trades.
   faster exits were tried and rejected: they delayed entries and scored worse
   out of sample.
 - Practice-window result (grade-local, reproduced byte for byte):
-  score 1.0351 BTC, final 1.0607 BTC, worst drawdown 2.4%, 1 filled trade.
-  The same rule with a 3% trailing stop scores 1.0617 in-sample but trades 8
-  times and scores worse on the hold-out half, so the quieter 5% version was
-  kept: fewer trades, less fee bleed, less whipsaw risk on unseen data.
-- Position sizing is 50% of total holdings per buy, so the bot can hold at
-  most two to three positions and never over-commits to one asset on a single
-  signal.
+  score 1.0686 BTC, final 1.1020 BTC, worst drawdown 3.0%, 2 filled trades,
+  0 rejected decisions.
+  The same rule with a fixed 50% size and no shadow ledger scores 1.0351
+  with 1 filled trade and 1 rejected order (the second buy does not fit the
+  BTC balance once the first position has rallied).
+- Position sizing is 50% of total holdings per buy, capped by the BTC the
+  bot actually holds (shadow ledger), so the bot can hold at most two to
+  three positions and never sends an order the replay would reject for
+  insufficient BTC.
 
 ## Risks
 

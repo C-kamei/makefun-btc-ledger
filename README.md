@@ -6,8 +6,8 @@
 
 A Python 3.13 trading bot (one file, stdlib only) for the BTC Ledger bounty:
 it buys ETH, SOL and RAY against BTC on 15-minute candles when the close dips
-2% below the recent high, and sells on a 5% trailing stop. See STRATEGY.md.
+2% below the recent high, and sells on a 5% trailing stop, sizing buys to the BTC it holds via a shadow ledger. See STRATEGY.md.
 
 Verified on the practice window (grade-local, reproduced byte for byte):
-score 1.0351 BTC, final 1.0607 BTC, worst drawdown 2.4%, 1 filled trade
+score 1.0686 BTC, final 1.1020 BTC, worst drawdown 3.0%, 2 filled trades, 0 rejected
 (house momentum baseline: 0.62).
